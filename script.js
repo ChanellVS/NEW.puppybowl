@@ -1,15 +1,18 @@
 // Use the API_URL variable to make fetch requests to the API.
 // Replace the placeholder with your cohort name (ex: 2109-UNF-HY-WEB-PT)
-const cohortName = "YOUR COHORT NAME HERE";
+const cohortName = "2501-FTB-ET-WEB-PT";
 const API_URL = `https://fsa-puppy-bowl.herokuapp.com/api/${cohortName}`;
-
+const root = document.querySelector('#root')
 /**
  * Fetches all players from the API.
  * @returns {Object[]} the array of player objects
  */
 const fetchAllPlayers = async () => {
   try {
-    // TODO
+    const res = await fetch(API_URL + '/players');
+    const data = await res.json();
+    console.log(data.data.players);
+    return data.data.players;
   } catch (err) {
     console.error("Uh oh, trouble fetching players!", err);
   }
@@ -22,12 +25,15 @@ const fetchAllPlayers = async () => {
  */
 const fetchSinglePlayer = async (playerId) => {
   try {
-    // TODO
+    const res = await fetch(API_URL+`/players/${playerId}`);
+    const data = await res.json();
+    console.log(data.data.player)
+    await renderSinglePlayer(data.data.player)
   } catch (err) {
     console.error(`Oh no, trouble fetching player #${playerId}!`, err);
   }
 };
-
+// fetchSinglePlayer(35756)
 /**
  * Adds a new player to the roster via the API.
  * @param {Object} playerObj the player to add
@@ -76,7 +82,24 @@ const removePlayer = async (playerId) => {
  * @param {Object[]} playerList - an array of player objects
  */
 const renderAllPlayers = (playerList) => {
-  // TODO
+  playerList.forEach((puppy)=>{
+      const card = document.createElement('div');
+      card.classList.add('card');
+      card.innerHTML =`
+      <h1>${puppy.name}</h1>
+      <p>${puppy.id}</p>
+      <img src="${puppy.imageUrl}" alt="${puppy.name}" />
+      <button class ="getDetails"  id=${puppy.id}>Get Details</button>
+      `
+     
+      root.append(card)
+  })
+    const buttons = document.querySelectorAll(".getDetails")
+    buttons. forEach((button)=>{
+      button.addEventListener('click', (e)=>{ console.log(e.target.id)
+        fetchSinglePlayer(e.target.id)
+      })
+    })
 };
 
 /**
@@ -93,7 +116,13 @@ const renderAllPlayers = (playerList) => {
  * @param {Object} player an object representing a single player
  */
 const renderSinglePlayer = (player) => {
-  // TODO
+  console.log(player)
+  const card = document.createElement('div');
+  card.classList.add('card', 'single');
+  card.innerHTML=`
+  <h1>${player.name}</h1>
+  `
+  root.append(card)
 };
 
 /**
